@@ -1,0 +1,8 @@
+# Manual Hive's entry for YunoHost's apps catalog (apps.toml in
+# github.com/YunoHost/apps), for the catalog pull request. Not part of the package itself: the catalog,
+# not manifest.toml, holds an app's category. Validated against the catalog's
+# apps.toml schema by scripts/package-lint.sh yunohost.
+[manualhive]
+category = "productivity_and_management"
+state = "working"
+url = "https://github.com/moritzgloeckl/manualhive_ynh"

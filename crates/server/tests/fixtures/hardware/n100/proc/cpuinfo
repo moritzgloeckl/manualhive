@@ -1,0 +1,68 @@
+processor	: 0
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 190
+model name	: Intel(R) N100
+stepping	: 0
+microcode	: 0x1c
+cpu MHz		: 2900.000
+cache size	: 6144 KB
+physical id	: 0
+siblings	: 4
+core id		: 0
+cpu cores	: 4
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc avx2 sha_ni
+bogomips	: 1612.80
+address sizes	: 39 bits physical, 48 bits virtual
+
+processor	: 1
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 190
+model name	: Intel(R) N100
+stepping	: 0
+microcode	: 0x1c
+cpu MHz		: 2900.000
+cache size	: 6144 KB
+physical id	: 0
+siblings	: 4
+core id		: 1
+cpu cores	: 4
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc avx2 sha_ni
+bogomips	: 1612.80
+address sizes	: 39 bits physical, 48 bits virtual
+
+processor	: 2
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 190
+model name	: Intel(R) N100
+stepping	: 0
+microcode	: 0x1c
+cpu MHz		: 2900.000
+cache size	: 6144 KB
+physical id	: 0
+siblings	: 4
+core id		: 2
+cpu cores	: 4
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc avx2 sha_ni
+bogomips	: 1612.80
+address sizes	: 39 bits physical, 48 bits virtual
+
+processor	: 3
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 190
+model name	: Intel(R) N100
+stepping	: 0
+microcode	: 0x1c
+cpu MHz		: 2900.000
+cache size	: 6144 KB
+physical id	: 0
+siblings	: 4
+core id		: 3
+cpu cores	: 4
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc avx2 sha_ni
+bogomips	: 1612.80
+address sizes	: 39 bits physical, 48 bits virtual
+

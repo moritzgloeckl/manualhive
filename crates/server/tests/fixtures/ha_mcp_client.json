@@ -1,0 +1,322 @@
+{
+  "_source": [
+    "Requests Home Assistant's Model Context Protocol integration sends, recorded on 2026-12-15",
+    "with scripts/ha_mcp_client.py (MANUALHIVE_RECORD_HA_FIXTURE, see tests/mcp_conformance.rs).",
+    "The script reproduces homeassistant/components/mcp/coordinator.py and config_flow.py of",
+    "home-assistant/core (dev branch, HA 2026.12): one session per operation (initialize,",
+    "notifications/initialized), tools/list for the coordinator update, tools/call with",
+    "_meta io.home-assistant/user_id (sent for servers added through app discovery), HA's",
+    "User-Agent and a static Bearer token as published by Supervisor discovery; with the",
+    "client library HA pins (mcp==2.3.0, httpx2). The mcp client lists the tools again after a",
+    "call (to check the result against the output schema). Not a capture of a live HA",
+    "instance: host is a placeholder, the token is masked, the Python version in the",
+    "User-Agent is the one HA 2026.12 ships with."
+  ],
+  "phrase": "Spülmaschine in der Küche",
+  "requests": [
+    {
+      "body": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "initialize",
+        "params": {
+          "capabilities": {},
+          "clientInfo": {
+            "name": "mcp",
+            "version": "0.1.0"
+          },
+          "protocolVersion": "2025-11-25"
+        }
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    },
+    {
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "mcp-protocol-version": "2025-11-25",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    },
+    {
+      "body": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/list"
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "mcp-protocol-version": "2025-11-25",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    },
+    {
+      "body": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "initialize",
+        "params": {
+          "capabilities": {},
+          "clientInfo": {
+            "name": "mcp",
+            "version": "0.1.0"
+          },
+          "protocolVersion": "2025-11-25"
+        }
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    },
+    {
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "mcp-protocol-version": "2025-11-25",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    },
+    {
+      "body": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "_meta": {
+            "io.home-assistant/user_id": "0123456789abcdef0123456789abcdef"
+          },
+          "arguments": {
+            "code": "E24",
+            "device": "Spülmaschine in der Küche"
+          },
+          "name": "lookup_code"
+        }
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "mcp-protocol-version": "2025-11-25",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    },
+    {
+      "body": {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "tools/list"
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "mcp-protocol-version": "2025-11-25",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    },
+    {
+      "body": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "initialize",
+        "params": {
+          "capabilities": {},
+          "clientInfo": {
+            "name": "mcp",
+            "version": "0.1.0"
+          },
+          "protocolVersion": "2025-11-25"
+        }
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    },
+    {
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "mcp-protocol-version": "2025-11-25",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    },
+    {
+      "body": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "_meta": {
+            "io.home-assistant/user_id": "0123456789abcdef0123456789abcdef"
+          },
+          "arguments": {
+            "device": "Spülmaschine in der Küche"
+          },
+          "name": "device_facts"
+        }
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "mcp-protocol-version": "2025-11-25",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    },
+    {
+      "body": {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "tools/list"
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "mcp-protocol-version": "2025-11-25",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    },
+    {
+      "body": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "initialize",
+        "params": {
+          "capabilities": {},
+          "clientInfo": {
+            "name": "mcp",
+            "version": "0.1.0"
+          },
+          "protocolVersion": "2025-11-25"
+        }
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    },
+    {
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "mcp-protocol-version": "2025-11-25",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    },
+    {
+      "body": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "_meta": {
+            "io.home-assistant/user_id": "0123456789abcdef0123456789abcdef"
+          },
+          "arguments": {
+            "device": "the space shuttle"
+          },
+          "name": "device_facts"
+        }
+      },
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "accept-encoding": "gzip, deflate",
+        "authorization": "Bearer <token>",
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "host": "{host}",
+        "mcp-protocol-version": "2025-11-25",
+        "user-agent": "HomeAssistant/2026.12.1 httpx2/2.13.1 Python/3.14"
+      },
+      "method": "POST"
+    }
+  ]
+}

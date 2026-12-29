@@ -1,0 +1,17 @@
+{
+  "id": "coffee-machine",
+  "name": "Coffee machine",
+  "aliases": ["coffee machine", "espresso machine", "coffee maker", "bean-to-cup", "kaffeemaschine", "kaffeevollautomat", "espressomaschine", "machine à café", "cafetière", "machine expresso"],
+  "icon": "☕",
+  "pinned_pages": ["Descaling", "Cleaning the brewing unit", "Display messages"],
+  "tasks": [
+    { "key": "descale", "title": "Descale", "every": 3, "unit": "month" },
+    { "key": "brew-unit", "title": "Rinse the brewing unit", "every": 1, "unit": "week" },
+    { "key": "water-filter", "title": "Replace the water filter", "every": 2, "unit": "month" }
+  ],
+  "consumables": [
+    { "key": "descaler", "name": "Descaler", "interval_days": 90 },
+    { "key": "water-filter", "name": "Water filter cartridge", "interval_days": 60 },
+    { "key": "cleaning-tablets", "name": "Cleaning tablets" }
+  ]
+}

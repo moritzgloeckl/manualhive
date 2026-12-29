@@ -1,0 +1,6 @@
+# Home Assistant App (add-on) repository for Manual Hive.
+# Home Assistant reads this file at the root of an app repository; see
+# DOCS.md ("Installing") for how to use this folder.
+name: Manual Hive
+url: https://github.com/moritzgloeckl/manualhive
+maintainer: Manual Hive contributors

@@ -1,0 +1,59 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+# Keep this path for calling _common.sh inside the execution's context of backup and restore scripts
+source ../settings/scripts/_common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# RESTORE THE APP MAIN DIR AND THE DATA DIR
+#=================================================
+ynh_script_progression "Restoring the app main directory and the data directory..."
+
+ynh_restore "$install_dir"
+
+ynh_restore "$data_dir"
+
+# The consistent copy made by the backup script (in this folder) replaces
+# the database files copied from the data folder.
+manualhive_use_snapshot "$data_dir" "./manualhive-db.sqlite"
+chown -R "$app:$app" "$data_dir"
+manualhive_set_permissions "$install_dir" "$data_dir" "$app"
+
+# The search index was copied while the server was running: rebuild it from
+# the restored database.
+ynh_exec_as_app "$install_dir/bin/manualhive" reindex --data "$data_dir"
+
+#=================================================
+# RESTORE SYSTEM CONFIGURATION
+#=================================================
+ynh_script_progression "Restoring system configurations related to $app..."
+
+ynh_restore "/etc/nginx/conf.d/$domain.d/$app.conf"
+
+ynh_restore "/etc/systemd/system/$app.service"
+systemctl enable "$app.service" --quiet
+
+yunohost service add "$app" --description="Manual Hive (appliance manuals)" --log="/var/log/$app/$app.log"
+
+ynh_restore "/etc/logrotate.d/$app"
+
+ynh_restore "/var/log/$app/"
+
+#=================================================
+# START THE SERVICE AND RELOAD NGINX
+#=================================================
+ynh_script_progression "Reloading NGINX web server and $app's service..."
+
+ynh_systemctl --service="$app" --action="start" --wait_until="manualhive listening on" --log_path="/var/log/$app/$app.log"
+
+ynh_systemctl --service=nginx --action=reload
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Restoration completed for $app"

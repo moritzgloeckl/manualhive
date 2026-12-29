@@ -1,0 +1,15 @@
+{
+  "id": "fridge",
+  "name": "Fridge / freezer",
+  "aliases": ["fridge", "refrigerator", "freezer", "fridge freezer", "kühlschrank", "gefrierschrank", "kühl-gefrier-kombination", "réfrigérateur", "frigo", "congélateur"],
+  "icon": "❄️",
+  "pinned_pages": ["Temperature settings", "Defrosting", "Alarms"],
+  "tasks": [
+    { "key": "coils", "title": "Clean the condenser coils", "every": 6, "unit": "month" },
+    { "key": "defrost", "title": "Defrost the freezer", "every": 1, "unit": "year" },
+    { "key": "water-filter", "title": "Replace the water filter", "every": 6, "unit": "month" }
+  ],
+  "consumables": [
+    { "key": "water-filter", "name": "Water filter", "interval_days": 180 }
+  ]
+}

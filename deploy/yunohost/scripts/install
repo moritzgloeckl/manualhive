@@ -1,0 +1,55 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# DOWNLOAD, CHECK AND UNPACK SOURCE
+#=================================================
+ynh_script_progression "Setting up source files..."
+
+ynh_setup_source --dest_dir="$install_dir"
+
+manualhive_set_permissions "$install_dir" "$data_dir" "$app"
+
+#=================================================
+# SYSTEM CONFIGURATION
+#=================================================
+ynh_script_progression "Adding system configurations related to $app..."
+
+ynh_config_add_nginx
+
+ynh_config_add_systemd
+
+mkdir -p "/var/log/$app"
+chown "$app:$app" "/var/log/$app"
+chmod 0750 "/var/log/$app"
+
+yunohost service add "$app" --description="Manual Hive (appliance manuals)" --log="/var/log/$app/$app.log"
+
+ynh_config_add_logrotate
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Starting $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="start" --wait_until="manualhive listening on" --log_path="/var/log/$app/$app.log"
+
+#=================================================
+# CREATE THE ADMIN ACCOUNT
+#=================================================
+ynh_script_progression "Creating the Manual Hive admin account..."
+
+manualhive_wait_ready "$port" || ynh_die "Manual Hive did not start; see /var/log/$app/$app.log"
+manualhive_create_admin "$port" "$admin" "$password" || ynh_die "Could not create the Manual Hive admin account"
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Installation of $app completed"

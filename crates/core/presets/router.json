@@ -1,0 +1,12 @@
+{
+  "id": "router",
+  "name": "Router",
+  "aliases": ["router", "wifi router", "wlan-router", "modem", "fritzbox", "fritz!box", "box internet", "routeur"],
+  "icon": "🛜",
+  "pinned_pages": ["Status lights", "Factory reset", "Wi-Fi settings"],
+  "tasks": [
+    { "key": "firmware", "title": "Check for firmware updates", "every": 3, "unit": "month" },
+    { "key": "passwords", "title": "Review the Wi-Fi and admin passwords", "every": 1, "unit": "year" }
+  ],
+  "consumables": []
+}

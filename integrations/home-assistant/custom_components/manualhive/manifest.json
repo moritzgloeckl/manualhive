@@ -1,0 +1,14 @@
+{
+  "domain": "manualhive",
+  "name": "Manual Hive",
+  "after_dependencies": ["http"],
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/moritzgloeckl/manualhive/tree/main/integrations/home-assistant",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/moritzgloeckl/manualhive/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

@@ -1,0 +1,622 @@
+/* Manual Hive base styles: a calm home utility.
+ * Light warm paper shell; honey only carries meaning (current item, primary
+ * action, search highlights, reminders, focus). All colours, radii and type
+ * come from the `--mh-*` tokens below.
+ *
+ * Fonts: no web font is downloaded (the app is self-hosted and works
+ * offline). Inter and JetBrains Mono are used when installed, else the
+ * system UI and monospace fonts. */
+:root {
+	--mh-bg: #f6f4ef;
+	--mh-surface: #ffffff;
+	--mh-sidebar: #fbfaf7;
+	--mh-line: #e6e0d4;
+	--mh-line-2: #efeae1;
+	/* Form field borders: >= 3:1 against the surface (WCAG 1.4.11). */
+	--mh-field-line: #8f8676;
+	--mh-text: #23201a;
+	--mh-text-2: #4a443a;
+	--mh-muted: #6c655a;
+	/* >= 4.5:1 on bg, surface, sidebar, honey-soft and row-active (unit-tested). */
+	--mh-faint: #736b5e;
+	--mh-honey: #f0a00f;
+	/* Links, honey-coloured text and icons, focus rings. */
+	--mh-honey-deep: #8a5600;
+	--mh-honey-soft: #fdf1d6;
+	--mh-honey-line: #f0cf8a;
+	--mh-honey-hover: #f5b12f;
+	--mh-primary-line: #dc9000;
+	/* Text on the always-bright honey and mark backgrounds, in both themes. */
+	--mh-on-honey: #23201a;
+	--mh-mark: #fbdc8e;
+	--mh-danger: #a3261b;
+	--mh-danger-soft: #fbe6e3;
+	--mh-ok: #2f7a3e;
+	--mh-row-hover: #faf8f3;
+	--mh-row-active: #f3efe6;
+	--mh-hex-line: #c9c0ae;
+	/* Manual pages and thumbnails stay white paper in both themes. */
+	--mh-paper: #ffffff;
+	--mh-canvas: #ece8e0;
+	--mh-note-bg: #fffbea;
+	--mh-note-line: #ecdcae;
+	--mh-shadow: 0 1px 2px rgb(35 32 26 / 4%);
+	--mh-radius: 10px;
+	--mh-radius-sm: 8px;
+	--mh-radius-chip: 6px;
+	/* Minimum height of buttons and fields: 38px with a mouse, 44px on touch. */
+	--mh-tap: 38px;
+	/* Phones: height of the app's top bar and of the bottom tab bar (with its
+	   padding; the safe area at the bottom comes on top). */
+	--mh-topbar-h: 56px;
+	--mh-tabbar-h: 88px;
+	--mh-font:
+		Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	--mh-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	/* The two heading tokens, plus the page title. */
+	--mh-h2: 600 15px/1.3 var(--mh-font);
+	--mh-h3: 600 12.5px/1.3 var(--mh-font);
+	--mh-title: 700 27px/1.2 var(--mh-font);
+	color-scheme: light dark;
+}
+
+/* Dark mode: same layout, darker warm surfaces. Manual pages stay white. */
+@media (prefers-color-scheme: dark) {
+	:root {
+		--mh-bg: #161512;
+		--mh-surface: #1f1d19;
+		--mh-sidebar: #1a1916;
+		--mh-line: #35322b;
+		--mh-line-2: #2b2924;
+		--mh-field-line: #857e72;
+		--mh-text: #f1eee6;
+		--mh-text-2: #d9d4c8;
+		--mh-muted: #b8b1a3;
+		--mh-faint: #a39b8c;
+		--mh-honey-deep: #f5c35c;
+		--mh-honey-soft: #3a2f14;
+		--mh-honey-line: #6b5420;
+		--mh-primary-line: #c98a00;
+		--mh-danger: #ff9b8f;
+		--mh-danger-soft: #3b1712;
+		--mh-ok: #8fdc9f;
+		--mh-row-hover: #24221e;
+		--mh-row-active: #2b2924;
+		--mh-hex-line: #6b6459;
+		--mh-canvas: #0c0c0b;
+		--mh-note-bg: #262214;
+		--mh-note-line: #4f4424;
+		--mh-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+	}
+}
+
+@media (pointer: coarse) {
+	:root {
+		--mh-tap: 44px;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	font-size: 100%; /* 16px base */
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+/* Phones: the sticky top bar and the fixed bottom tab bar must never cover
+   the field or link that has focus (WCAG 2.4.11 Focus Not Obscured), so
+   scrolling into view keeps clear of them. Same breakpoint as the shell. */
+@media (max-width: 899.98px) {
+	html {
+		scroll-padding-top: calc(var(--mh-topbar-h) + 8px);
+		scroll-padding-bottom: calc(var(--mh-tabbar-h) + env(safe-area-inset-bottom, 0px) + 8px);
+	}
+}
+
+body {
+	margin: 0;
+	background: var(--mh-bg);
+	color: var(--mh-text);
+	font-family: var(--mh-font);
+	font-size: 15px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+	margin: 0 0 0.5em;
+	letter-spacing: -0.005em;
+}
+
+h1 {
+	font: var(--mh-title);
+	letter-spacing: -0.02em;
+}
+
+h2 {
+	font: var(--mh-h2);
+}
+
+h3 {
+	font: var(--mh-h3);
+	color: var(--mh-faint);
+}
+
+a {
+	color: var(--mh-honey-deep);
+	text-underline-offset: 0.15em;
+}
+
+/* Every interactive element, inputs included: a honey-deep ring. */
+:focus-visible {
+	outline: 2px solid var(--mh-honey-deep);
+	outline-offset: 2px;
+}
+
+mark {
+	background: var(--mh-mark);
+	color: var(--mh-on-honey);
+	font-weight: inherit;
+	border-radius: 2px;
+	padding: 0 2px;
+}
+
+kbd,
+code,
+.mono {
+	font-family: var(--mh-mono);
+	font-weight: 500;
+}
+
+/* Page references like "p.4" (mono, honey-deep). */
+.pageref {
+	font: 500 12px var(--mh-mono);
+	color: var(--mh-honey-deep);
+	white-space: nowrap;
+}
+
+.visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.container {
+	width: 100%;
+	max-width: 52rem;
+	margin: 0 auto;
+	padding: 28px 20px 48px;
+}
+
+.narrow {
+	max-width: 30rem;
+}
+
+.card {
+	background: var(--mh-surface);
+	border: 1px solid var(--mh-line);
+	border-radius: var(--mh-radius);
+	padding: 16px 18px;
+}
+
+.card > :first-child {
+	margin-top: 0;
+}
+
+.card > :last-child {
+	margin-bottom: 0;
+}
+
+.muted {
+	color: var(--mh-muted);
+}
+
+.faint {
+	color: var(--mh-faint);
+}
+
+/* A section heading with an action on the right. */
+.section-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.section-head h2 {
+	margin: 0;
+}
+
+.section-head a {
+	font-size: 13.5px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.section-head a:hover {
+	text-decoration: underline;
+}
+
+/* Buttons: primary honey, secondary white bordered, ghost link-coloured. */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	min-height: var(--mh-tap);
+	padding: 0 14px;
+	border-radius: var(--mh-radius-sm);
+	border: 1px solid var(--mh-line);
+	background: var(--mh-surface);
+	color: var(--mh-text);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.btn:hover {
+	border-color: var(--mh-field-line);
+}
+
+.btn-primary {
+	background: var(--mh-honey);
+	border-color: var(--mh-primary-line);
+	color: var(--mh-on-honey);
+}
+
+.btn-primary:hover {
+	background: var(--mh-honey-hover);
+	border-color: var(--mh-primary-line);
+}
+
+.btn-ghost {
+	background: transparent;
+	border-color: transparent;
+	color: var(--mh-honey-deep);
+}
+
+.btn-ghost:hover {
+	background: var(--mh-honey-soft);
+	border-color: transparent;
+}
+
+.btn:disabled {
+	opacity: 0.65;
+	cursor: progress;
+}
+
+.btn-block {
+	width: 100%;
+}
+
+.btn.small {
+	padding: 0 10px;
+	font-size: 13.5px;
+}
+
+.btn.danger {
+	border-color: var(--mh-danger);
+	color: var(--mh-danger);
+}
+
+.btn.danger:hover {
+	background: var(--mh-danger-soft);
+}
+
+/* Chips: small 6px-radius labels and filters. */
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 9px;
+	border-radius: var(--mh-radius-chip);
+	border: 1px solid var(--mh-line);
+	background: var(--mh-surface);
+	color: var(--mh-text);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.chip:hover {
+	border-color: var(--mh-field-line);
+}
+
+.chip[aria-pressed='true'],
+.chip[aria-current='true'] {
+	background: var(--mh-honey-soft);
+	border-color: var(--mh-honey-deep);
+	color: var(--mh-text);
+	font-weight: 600;
+}
+
+@media (pointer: coarse) {
+	.chip {
+		min-height: 44px;
+		padding: 0 12px;
+	}
+}
+
+/* A row of form buttons. */
+.form-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: center;
+}
+
+/* A checkbox with its label, as one big tap target. */
+.check {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-height: var(--mh-tap);
+	cursor: pointer;
+}
+
+.notice {
+	border-radius: var(--mh-radius-sm);
+	padding: 0.75rem 1rem;
+	margin: 0 0 1rem;
+	border: 1px solid var(--mh-line);
+	border-left: 4px solid var(--mh-ok);
+	color: var(--mh-text);
+	background: var(--mh-surface);
+	font-weight: 500;
+}
+
+/* A page heading with an action next to it. */
+.page-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	margin-bottom: 0.5rem;
+}
+
+.page-head h1 {
+	margin-bottom: 0;
+}
+
+/* A thin progress bar (role=progressbar on the element). */
+.bar {
+	height: 6px;
+	border-radius: 3px;
+	background: var(--mh-line-2);
+	overflow: hidden;
+}
+
+.bar > span {
+	display: block;
+	height: 100%;
+	background: var(--mh-honey-deep);
+}
+
+/* Form fields */
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	margin-bottom: 1.1rem;
+}
+
+.field label {
+	font-weight: 600;
+	font-size: 14px;
+}
+
+.field .help {
+	font-size: 13.5px;
+	color: var(--mh-muted);
+}
+
+input[type='text'],
+input[type='password'],
+input[type='search'],
+input[type='url'],
+input[type='date'],
+input[type='number'],
+textarea,
+select {
+	font: inherit;
+	min-height: var(--mh-tap);
+	padding: 0.45rem 0.75rem;
+	border: 1px solid var(--mh-field-line);
+	border-radius: var(--mh-radius-sm);
+	background: var(--mh-surface);
+	color: var(--mh-text);
+	width: 100%;
+}
+
+/* iOS: date and select controls size to their content unless told not
+   to, which pushes narrow forms sideways. */
+input[type='date'],
+select {
+	display: block;
+	max-width: 100%;
+	min-width: 0;
+	text-align: start;
+}
+
+input[type='date'] {
+	-webkit-appearance: none;
+	appearance: none;
+	min-height: var(--mh-tap);
+}
+
+input[type='date']::-webkit-date-and-time-value {
+	text-align: start;
+	margin: 0;
+}
+
+select {
+	text-overflow: ellipsis;
+}
+
+/* Touch and narrow screens: 16px or more, so iOS Safari does not zoom
+   into a focused field (zooming itself stays allowed). */
+@media (pointer: coarse), (max-width: 899.98px) {
+	input:not([type='checkbox'], [type='radio'], [type='range']),
+	textarea,
+	select {
+		font-size: max(16px, 1rem);
+	}
+}
+
+input::placeholder,
+textarea::placeholder {
+	color: var(--mh-faint);
+	opacity: 1;
+}
+
+textarea {
+	min-height: 6rem;
+	resize: vertical;
+}
+
+select {
+	appearance: auto;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+	width: 1.1rem;
+	height: 1.1rem;
+	accent-color: var(--mh-honey-deep);
+	flex: none;
+}
+
+input[aria-invalid='true'],
+textarea[aria-invalid='true'],
+select[aria-invalid='true'] {
+	border-color: var(--mh-danger);
+}
+
+.alert {
+	border-radius: var(--mh-radius-sm);
+	padding: 0.75rem 1rem;
+	margin: 0 0 1rem;
+	border: 1px solid var(--mh-danger);
+	border-left-width: 4px;
+	background: var(--mh-danger-soft);
+	color: var(--mh-danger);
+	font-weight: 500;
+}
+
+.field-error {
+	color: var(--mh-danger);
+	font-weight: 600;
+	font-size: 14px;
+}
+
+/* Tappable list rows, grouped in one bordered list with dividers. */
+.rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	background: var(--mh-surface);
+	border: 1px solid var(--mh-line);
+	border-radius: var(--mh-radius);
+	overflow: hidden;
+}
+
+.rows > li + li {
+	border-top: 1px solid var(--mh-line-2);
+}
+
+.row-link {
+	display: block;
+	position: relative;
+	min-height: var(--mh-tap);
+	padding: 12px 40px 12px 16px;
+	background: var(--mh-surface);
+	color: var(--mh-text);
+	text-decoration: none;
+}
+
+/* A quiet chevron: the whole row is the link. */
+.row-link::after {
+	content: '';
+	position: absolute;
+	right: 18px;
+	top: 50%;
+	width: 7px;
+	height: 7px;
+	border-right: 1.5px solid var(--mh-faint);
+	border-top: 1.5px solid var(--mh-faint);
+	transform: translateY(-50%) rotate(45deg);
+}
+
+.row-link:hover {
+	background: var(--mh-row-hover);
+}
+
+.row-link:hover::after {
+	border-color: var(--mh-text);
+}
+
+.row-link:focus-visible {
+	outline-offset: -2px;
+}
+
+.row-title {
+	display: block;
+	font-weight: 600;
+	font-size: 14.5px;
+}
+
+.row-sub {
+	display: block;
+	color: var(--mh-muted);
+	font-size: 13px;
+}
+
+.section {
+	margin-top: 30px;
+}
+
+.badge {
+	display: inline-block;
+	padding: 1px 7px;
+	border-radius: var(--mh-radius-chip);
+	background: var(--mh-honey-soft);
+	border: 1px solid var(--mh-honey-line);
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--mh-text);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.row-link,
+	.row-link::after,
+	.btn,
+	.chip {
+		transition:
+			background-color 0.12s,
+			border-color 0.12s;
+	}
+}

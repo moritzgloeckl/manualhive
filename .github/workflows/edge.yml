@@ -1,0 +1,89 @@
+name: Edge image
+
+# Builds a test ("edge") container image after every successful CI run on a
+# push to main, so a test container (for example on Unraid, auto-updated by
+# Watchtower) can follow main. It does not touch the release process:
+# release.yml still builds and publishes the versioned images on tags.
+#
+# - Image: ghcr.io/<owner>/manualhive, linux/amd64 only.
+# - Tags: `edge` and `edge-<short sha>`. Never `latest` or a version tag.
+# - Runs only for CI runs triggered by a push to main (never for pull
+#   requests); workflow_dispatch builds the commit it is started on.
+# - Edge images are untested builds of main: they can change or break the
+#   database. Back up before running one.
+#
+# The GHCR package stays private (new packages are private, and the release
+# instructions only make it public after the first release): pulling the
+# edge image needs `docker login ghcr.io` with a token that has
+# read:packages. Note that if the package is later made public for releases,
+# the edge tags become public with it.
+#
+# Supply chain: same rules as release.yml. Actions are pinned by commit (the
+# same commits release.yml uses, version in the comment); update both
+# deliberately.
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edge-image
+  cancel-in-progress: true
+
+jobs:
+  edge:
+    name: Edge image (linux/amd64)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Image name, tags and labels
+        id: meta
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/manualhive"
+          short="${SOURCE_SHA:0:7}"
+          {
+            echo "image=$image"
+            echo "short=$short"
+            echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:edge
+            ${{ steps.meta.outputs.image }}:edge-${{ steps.meta.outputs.short }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ env.SOURCE_SHA }}
+            org.opencontainers.image.created=${{ steps.meta.outputs.created }}
+            org.opencontainers.image.version=edge-${{ steps.meta.outputs.short }}
+            org.opencontainers.image.licenses=MIT
+          cache-from: type=gha,scope=edge
+          cache-to: type=gha,scope=edge,mode=max

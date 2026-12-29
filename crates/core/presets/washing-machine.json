@@ -1,0 +1,16 @@
+{
+  "id": "washing-machine",
+  "name": "Washing machine",
+  "aliases": ["washing machine", "washer", "waschmaschine", "waschvollautomat", "lave-linge", "machine à laver"],
+  "icon": "🧺",
+  "pinned_pages": ["Error codes", "Cleaning the drain filter", "Programme overview"],
+  "tasks": [
+    { "key": "drain-filter", "title": "Clean the drain pump filter", "every": 3, "unit": "month" },
+    { "key": "hot-wash", "title": "Run an empty hot wash (90 °C)", "every": 1, "unit": "month" },
+    { "key": "door-seal", "title": "Wipe the door seal and detergent drawer", "every": 1, "unit": "month" }
+  ],
+  "consumables": [
+    { "key": "cleaner", "name": "Washing machine cleaner", "interval_days": 30 },
+    { "key": "descaler", "name": "Descaler" }
+  ]
+}

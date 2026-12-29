@@ -1,0 +1,8 @@
+/target
+/.deps
+/data
+node_modules
+/web/build
+/web/.svelte-kit
+/dist
+__pycache__/

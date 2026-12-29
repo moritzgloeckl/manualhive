@@ -1,0 +1,15 @@
+{
+  "id": "vacuum",
+  "name": "Vacuum cleaner",
+  "aliases": ["vacuum", "vacuum cleaner", "robot vacuum", "staubsauger", "saugroboter", "aspirateur", "aspirateur robot"],
+  "icon": "🧹",
+  "pinned_pages": ["Emptying and filters", "Error lights"],
+  "tasks": [
+    { "key": "filter", "title": "Wash or replace the filter", "every": 3, "unit": "month" },
+    { "key": "brush", "title": "Remove hair from the brush roll", "every": 2, "unit": "week" }
+  ],
+  "consumables": [
+    { "key": "bags", "name": "Dust bags" },
+    { "key": "filter", "name": "Filter", "interval_days": 90 }
+  ]
+}

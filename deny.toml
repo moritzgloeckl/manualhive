@@ -1,0 +1,82 @@
+# cargo-deny configuration. Enforces the dependency license policy of
+# docs/adr/0002-license-policy.md.
+# Run: cargo deny check licenses
+
+[graph]
+all-features = true
+
+[licenses]
+# Only the licenses allowed by ADR 0002 rule 3. GPL/AGPL/LGPL/SSPL/BUSL etc. are
+# rejected because they are not listed. LGPL needs case-by-case review (ADR 0002)
+# and must be added as a crate-specific exception, never globally.
+allow = [
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Apache-2.0",
+    "ISC",
+    "Zlib",
+    "MPL-2.0",
+    "Unlicense",
+    "CC0-1.0",
+]
+confidence-threshold = 0.9
+# Licenses from the list that no current dependency uses are fine.
+unused-allowed-license = "allow"
+# Crate-specific exceptions for licenses outside the list above. Each needs a reason.
+exceptions = [
+    # Unicode character tables (permissive data license), pulled in by
+    # proc-macro2/syn via unicode-ident. Not code we ship as such, but compiled in.
+    { allow = ["Unicode-3.0"], crate = "unicode-ident" },
+    # ICU4X (Unicode-3.0, permissive), pulled in by url -> idna for
+    # internationalised host names in URL import (reqwest).
+    { allow = ["Unicode-3.0"], crate = "icu_collections" },
+    { allow = ["Unicode-3.0"], crate = "icu_locale_core" },
+    { allow = ["Unicode-3.0"], crate = "icu_normalizer" },
+    { allow = ["Unicode-3.0"], crate = "icu_normalizer_data" },
+    { allow = ["Unicode-3.0"], crate = "icu_properties" },
+    { allow = ["Unicode-3.0"], crate = "icu_properties_data" },
+    { allow = ["Unicode-3.0"], crate = "icu_provider" },
+    { allow = ["Unicode-3.0"], crate = "litemap" },
+    { allow = ["Unicode-3.0"], crate = "potential_utf" },
+    { allow = ["Unicode-3.0"], crate = "tinystr" },
+    { allow = ["Unicode-3.0"], crate = "writeable" },
+    { allow = ["Unicode-3.0"], crate = "yoke" },
+    { allow = ["Unicode-3.0"], crate = "yoke-derive" },
+    { allow = ["Unicode-3.0"], crate = "zerofrom" },
+    { allow = ["Unicode-3.0"], crate = "zerofrom-derive" },
+    { allow = ["Unicode-3.0"], crate = "zerotrie" },
+    { allow = ["Unicode-3.0"], crate = "zerovec" },
+    { allow = ["Unicode-3.0"], crate = "zerovec-derive" },
+    # Zero-Clause BSD (public-domain equivalent, more permissive than
+    # BSD-2), pulled in by lettre's message builder for notification
+    # e-mail.
+    { allow = ["0BSD"], crate = "quoted_printable" },
+    # Unicode normalization tables ((MIT OR Apache-2.0) AND Unicode-3.0),
+    # pulled in by rmcp for the MCP server.
+    { allow = ["Unicode-3.0"], crate = "unicode-normalization" },
+]
+
+[licenses.private]
+# Our own workspace crates (MIT, unpublished).
+ignore = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+deny = [
+    # ADR 0002 rule 4: AGPL PDF engines.
+    { crate = "mupdf" },
+    { crate = "mupdf-sys" },
+    { crate = "fitz" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+
+[advisories]
+# Security advisories (RustSec) are checked in CI with `cargo deny check advisories`
+# (the MSRV follows what the fixed versions need).

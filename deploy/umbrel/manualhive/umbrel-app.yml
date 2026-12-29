@@ -1,0 +1,45 @@
+manifestVersion: 1
+id: manualhive
+storage:
+  dataRoot: data
+category: files
+name: Manual Hive
+# The Manual Hive release this package runs (the image tag in
+# docker-compose.yml).
+version: "1.0.0"
+tagline: Your appliance manuals, searchable, offline and private
+description: >-
+  First start: open the app and create the first account on the setup page;
+  it becomes the Manual Hive admin. Your Umbrel login protects the app in
+  front of Manual Hive's own sign-in.
+
+
+  Manual Hive keeps the manuals of your appliances, tools and devices in one
+  searchable, private library. Upload PDFs, drop them into the watch folder or
+  save manuals from the web; Manual Hive reads them (with OCR for scans),
+  finds error codes such as "E24" across all manuals and opens the right
+  page, prints QR stickers for your devices and keeps track of warranties
+  and maintenance.
+
+
+  Everything works offline, without AI and without accounts elsewhere. AI
+  features (with a local model such as Ollama, or a cloud provider you
+  choose) are optional and off by default.
+releaseNotes: ""
+
+developer: Manual Hive contributors
+website: https://github.com/moritzgloeckl/manualhive
+dependencies: []
+repo: https://github.com/moritzgloeckl/manualhive
+support: https://github.com/moritzgloeckl/manualhive/issues
+
+port: 8417
+gallery: []
+path: ""
+
+defaultUsername: ""
+defaultPassword: ""
+
+submitter: Manual Hive contributors
+# The pull request URL, filled in when the package is submitted.
+submission: https://github.com/getumbrel/umbrel-apps/pulls

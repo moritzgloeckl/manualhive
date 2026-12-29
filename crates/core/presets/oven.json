@@ -1,0 +1,14 @@
+{
+  "id": "oven",
+  "name": "Oven",
+  "aliases": ["oven", "cooker", "range", "backofen", "herd", "ofen", "four", "cuisinière"],
+  "icon": "🍳",
+  "pinned_pages": ["Oven functions", "Setting the clock", "Cleaning"],
+  "tasks": [
+    { "key": "clean", "title": "Clean the oven (or run pyrolysis)", "every": 3, "unit": "month" },
+    { "key": "door-seal", "title": "Check the door seal", "every": 1, "unit": "year" }
+  ],
+  "consumables": [
+    { "key": "lamp", "name": "Oven lamp" }
+  ]
+}

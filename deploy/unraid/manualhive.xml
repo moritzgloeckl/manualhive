@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Unraid Community Applications template for Manual Hive.
+  ExtraParams: the container starts as root only to hand /data to PUID:PGID
+  and drop to that user; it keeps just the capabilities that needs (chown,
+  read and chmod files of other owners, switch user and group) and can never
+  gain new privileges. The server itself runs with none.
+  The image and the links name the account that publishes Manual Hive
+  (ghcr.io/moritzgloeckl/manualhive); a fork that publishes its own
+  image replaces it. See README.md next to this file.
+-->
+<Container version="2">
+  <Name>ManualHive</Name>
+  <Repository>ghcr.io/moritzgloeckl/manualhive:latest</Repository>
+  <Registry>https://github.com/moritzgloeckl/manualhive/pkgs/container/manualhive</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/moritzgloeckl/manualhive/issues</Support>
+  <Project>https://github.com/moritzgloeckl/manualhive</Project>
+  <ReadMe>https://github.com/moritzgloeckl/manualhive/blob/main/docs/guide/install.md#unraid</ReadMe>
+  <Overview>Manual Hive keeps the manuals of your appliances, tools and devices in one searchable, private library. Upload PDFs, drop them into a watch folder or save web manuals; Manual Hive reads them (OCR for scans with tesseract), finds error codes such as "E24" across all manuals, opens the right page, prints QR stickers for your devices and tracks warranties and maintenance. Everything works offline, without AI and without accounts elsewhere.[br][br]Library data lives in /data (appdata). The optional watch folder is mounted at /watch: enter /watch under Manage, Import sources, Watch folder. The server runs as PUID:PGID (default 99:100, nobody:users); /data is handed to that user on the first start.</Overview>
+  <Category>Productivity: Tools:Utilities</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/moritzgloeckl/manualhive/main/deploy/unraid/manualhive.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/moritzgloeckl/manualhive/main/deploy/home-assistant/manualhive/icon.png</Icon>
+  <ExtraParams>--restart=unless-stopped --security-opt=no-new-privileges:true --cap-drop=ALL --cap-add=CHOWN --cap-add=DAC_OVERRIDE --cap-add=FOWNER --cap-add=SETUID --cap-add=SETGID</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Changes>
+### 1.0.0
+- First version of the template (Manual Hive 1.0).
+  </Changes>
+  <Config Name="Web UI port" Target="8080" Default="8080" Mode="tcp" Description="Port of the web interface (and of QR sticker links)." Type="Port" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="Library data" Target="/data" Default="/mnt/user/appdata/manualhive" Mode="rw" Description="Database, stored manuals, search index and backups. Back this folder up." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/manualhive</Config>
+  <Config Name="Watch folder (optional)" Target="/watch" Default="" Mode="rw" Description="A share whose PDFs are imported automatically, e.g. /mnt/user/scans/manuals. Imported files are moved out of it. After mapping it, enter /watch under Manage, Import sources, Watch folder. It must be writable for PUID:PGID; its ownership is never changed." Type="Path" Display="always" Required="false" Mask="false"/>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User ID the server runs as (99 = nobody on Unraid). Never 0." Type="Variable" Display="advanced" Required="true" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group ID the server runs as (100 = users on Unraid). Never 0." Type="Variable" Display="advanced" Required="true" Mask="false">100</Config>
+  <Config Name="UMASK" Target="UMASK" Default="022" Mode="" Description="File creation mask (octal), e.g. 022 or 002." Type="Variable" Display="advanced" Required="false" Mask="false">022</Config>
+</Container>

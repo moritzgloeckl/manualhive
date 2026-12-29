@@ -1,0 +1,14 @@
+{
+  "id": "dryer",
+  "name": "Tumble dryer",
+  "aliases": ["dryer", "tumble dryer", "wäschetrockner", "trockner", "sèche-linge"],
+  "icon": "🌀",
+  "pinned_pages": ["Error codes", "Cleaning the filters"],
+  "tasks": [
+    { "key": "fluff-filter", "title": "Clean the fluff filter", "every": 1, "unit": "week" },
+    { "key": "heat-exchanger", "title": "Clean the heat exchanger", "every": 6, "unit": "month" }
+  ],
+  "consumables": [
+    { "key": "filter-mat", "name": "Plinth filter mat" }
+  ]
+}

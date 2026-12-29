@@ -1,0 +1,15 @@
+{
+  "id": "boiler",
+  "name": "Boiler / heating",
+  "aliases": ["boiler", "heating", "furnace", "heat pump", "heizung", "heizkessel", "therme", "gastherme", "wärmepumpe", "chaudière", "chauffage", "pompe à chaleur"],
+  "icon": "🔥",
+  "pinned_pages": ["Fault codes", "Refilling the pressure", "Settings"],
+  "tasks": [
+    { "key": "service", "title": "Annual service by a technician", "every": 1, "unit": "year" },
+    { "key": "pressure", "title": "Check the water pressure", "every": 1, "unit": "month" },
+    { "key": "bleed", "title": "Bleed the radiators", "every": 1, "unit": "year" }
+  ],
+  "consumables": [
+    { "key": "radiator-key", "name": "Radiator bleed key" }
+  ]
+}

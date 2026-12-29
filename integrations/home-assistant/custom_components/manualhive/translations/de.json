@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Manual Hive verbinden",
+        "description": "Gib die Adresse von Manual Hive und ein Token mit dem Bereich Home Assistant ein (Manual Hive: Verwalten › Home Assistant › Tokens für Home Assistant).",
+        "data": {
+          "url": "Adresse von Manual Hive",
+          "token": "Token",
+          "verify_ssl": "TLS-Zertifikat prüfen"
+        },
+        "data_description": {
+          "url": "Zum Beispiel http://192.168.1.10:8080. Mit der Manual-Hive-App auf diesem Home Assistant: http://local-manualhive:8099 (siehe die Dokumentation der App).",
+          "token": "Beginnt mit mht_. Es kann nur die Übersicht lesen und Erinnerungen als erledigt markieren."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neues Token für Manual Hive",
+        "description": "Das Token für {url} funktioniert nicht mehr. Erstelle in Manual Hive ein neues Token mit dem Bereich Home Assistant und gib es hier ein.",
+        "data": {
+          "token": "Token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Manual Hive ist unter dieser Adresse nicht erreichbar.",
+      "invalid_auth": "Das Token ist ungültig, abgelaufen oder widerrufen.",
+      "wrong_scope": "Dieses Token passt hier nicht: erstelle eines mit dem Bereich Home Assistant.",
+      "invalid_url": "Gib eine Adresse mit http:// oder https:// ein."
+    },
+    "abort": {
+      "already_configured": "Dieser Manual-Hive-Server ist bereits eingerichtet.",
+      "reauth_successful": "Das neue Token funktioniert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen für Manual Hive",
+        "data": {
+          "scan_interval": "Minuten zwischen Aktualisierungen"
+        },
+        "data_description": {
+          "scan_interval": "Jede Aktualisierung ist eine kleine Anfrage; eine unveränderte Übersicht wird nicht erneut gesendet."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "warranty_end": {
+        "name": "Garantieende"
+      },
+      "devices_without_manual": {
+        "name": "Geräte ohne Anleitung"
+      },
+      "reminders_due": {
+        "name": "Fällige Erinnerungen"
+      }
+    },
+    "todo": {
+      "reminders": {
+        "name": "Erinnerungen"
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_reminder": {
+      "message": "Manual Hive kennt diese Erinnerung nicht mehr."
+    },
+    "only_done": {
+      "message": "Erinnerungen können hier nur abgehakt werden; ändere sie in Manual Hive."
+    },
+    "done_failed": {
+      "message": "Manual Hive hat die Erinnerung nicht als erledigt gespeichert: {error}"
+    }
+  }
+}

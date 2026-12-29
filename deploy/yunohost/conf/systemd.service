@@ -1,0 +1,62 @@
+[Unit]
+Description=Manual Hive (appliance manuals, searchable and offline)
+After=network.target
+
+[Service]
+Type=simple
+User=__APP__
+Group=__APP__
+# Only reachable through NGINX on this machine; NGINX is the one trusted
+# proxy (client addresses for the sign-in throttle, HTTPS for cookies).
+Environment=MANUALHIVE_DATA=__DATA_DIR__
+Environment=MANUALHIVE_BIND=127.0.0.1
+Environment=MANUALHIVE_PORT=__PORT__
+Environment=MANUALHIVE_PDFIUM=__INSTALL_DIR__/lib/libpdfium.so
+Environment=MANUALHIVE_TRUSTED_PROXIES=127.0.0.1,::1
+# The log goes to a file: no colour codes in it.
+Environment=NO_COLOR=1
+# Fixed glibc mmap threshold and two malloc arenas: low idle and peak memory.
+Environment=GLIBC_TUNABLES=glibc.malloc.mmap_threshold=1048576:glibc.malloc.arena_max=2
+WorkingDirectory=__DATA_DIR__
+ExecStart=__INSTALL_DIR__/bin/manualhive serve
+StandardOutput=append:/var/log/__APP__/__APP__.log
+StandardError=inherit
+Restart=on-failure
+RestartSec=5s
+KillMode=mixed
+TimeoutStopSec=30s
+UMask=0077
+MemoryHigh=640M
+MemoryMax=1G
+
+# Sandbox: the file system is read-only for the service except its data
+# folder (the same hardening as the DietPi service).
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=__DATA_DIR__
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

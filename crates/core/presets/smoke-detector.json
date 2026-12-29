@@ -1,0 +1,15 @@
+{
+  "id": "smoke-detector",
+  "name": "Smoke detector",
+  "aliases": ["smoke detector", "smoke alarm", "fire alarm", "rauchmelder", "rauchwarnmelder", "détecteur de fumée"],
+  "icon": "🧯",
+  "pinned_pages": ["Test and silence", "Replacing the battery", "Beep patterns"],
+  "tasks": [
+    { "key": "test", "title": "Press the test button", "every": 1, "unit": "month" },
+    { "key": "battery", "title": "Replace the battery", "every": 1, "unit": "year" },
+    { "key": "replace", "title": "Replace the detector", "every": 10, "unit": "year" }
+  ],
+  "consumables": [
+    { "key": "battery", "name": "9 V battery", "interval_days": 365 }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "dishwasher",
+  "name": "Dishwasher",
+  "aliases": ["dishwasher", "dish washer", "geschirrspüler", "geschirrspülmaschine", "spülmaschine", "lave-vaisselle"],
+  "icon": "🍽️",
+  "pinned_pages": ["Error codes", "Cleaning the filters", "Salt and rinse aid"],
+  "tasks": [
+    { "key": "clean-filter", "title": "Clean the filters", "every": 1, "unit": "month" },
+    { "key": "machine-care", "title": "Run a machine-care programme", "every": 3, "unit": "month" },
+    { "key": "spray-arms", "title": "Check the spray arms for blockages", "every": 6, "unit": "month" }
+  ],
+  "consumables": [
+    { "key": "salt", "name": "Dishwasher salt" },
+    { "key": "rinse-aid", "name": "Rinse aid" },
+    { "key": "cleaner", "name": "Machine cleaner", "interval_days": 90 }
+  ]
+}

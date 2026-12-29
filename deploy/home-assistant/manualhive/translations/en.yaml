@@ -1,0 +1,29 @@
+configuration:
+  log_level:
+    name: Log level
+    description: How much the server writes to the app's log.
+  watch_folder:
+    name: Watch folder
+    description: >-
+      PDFs dropped here are imported automatically. Must be below /share or
+      /config.
+  ha_auto_login:
+    name: Sign in with Home Assistant
+    description: >-
+      Opening the panel signs you in as the Manual Hive account with your Home
+      Assistant username. Off by default.
+  ha_auto_provision:
+    name: Create accounts for Home Assistant users
+    description: >-
+      With "Sign in with Home Assistant" on, Home Assistant users without a
+      Manual Hive account get one (with the default role of Manage › Sign-in).
+      Off by default.
+  assist_discovery:
+    name: Offer to Assist (MCP)
+    description: >-
+      Offers Manual Hive's read-only MCP server to Home Assistant, so Assist
+      can answer questions about your devices and manuals (Home Assistant
+      2026.10 or newer shows it under Settings › Devices & services). Uses
+      a dedicated read-only token, accepted only from Home Assistant on the
+      app's internal network. Switch off to withdraw the offer and revoke
+      that token. Off by default; switching it on is all it takes.

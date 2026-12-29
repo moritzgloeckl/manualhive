@@ -1,0 +1,23 @@
+[package]
+name = "manualhive-search"
+description = "Manual Hive page-level full-text search (Tantivy)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+manualhive-core.workspace = true
+manualhive-db.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tantivy.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

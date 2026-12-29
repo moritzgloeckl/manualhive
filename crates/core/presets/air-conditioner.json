@@ -1,0 +1,14 @@
+{
+  "id": "air-conditioner",
+  "name": "Air conditioner",
+  "aliases": ["air conditioner", "air conditioning", "ac", "klimaanlage", "klimagerät", "climatiseur", "climatisation"],
+  "icon": "🌡️",
+  "pinned_pages": ["Remote control", "Cleaning the filters", "Error codes"],
+  "tasks": [
+    { "key": "filters", "title": "Clean the air filters", "every": 1, "unit": "month" },
+    { "key": "service", "title": "Service by a technician", "every": 1, "unit": "year" }
+  ],
+  "consumables": [
+    { "key": "filters", "name": "Air filters" }
+  ]
+}

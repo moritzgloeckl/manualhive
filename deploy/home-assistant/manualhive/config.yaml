@@ -1,0 +1,62 @@
+# Home Assistant App (formerly "add-on") configuration for Manual Hive.
+# Reference: https://developers.home-assistant.io/docs/apps/configuration
+# (now contributors.home-assistant.io/apps/reference/configuration/).
+name: Manual Hive
+version: "1.0.0"
+slug: manualhive
+description: Your appliance manuals, searchable, offline and private
+url: https://github.com/moritzgloeckl/manualhive
+arch:
+  - amd64
+  - aarch64
+# Defaults left out on purpose (the app linter refuses them): `init: true`
+# (the image has no s6-overlay init of its own, so Docker's init is kept),
+# `startup: application`, `boot: auto` and `ingress_port: 8099`.
+# Security: no host network, no privileges, no devices, Home Assistant API
+# access or Docker socket; the Supervisor's default AppArmor profile applies.
+# The UI is served through Ingress on port 8099. The Supervisor proxies from
+# 172.30.32.2; run.sh trusts exactly that address.
+ingress: true
+# Large PDF uploads stream through the proxy.
+ingress_stream: true
+# A direct port for QR stickers is offered but disabled (null) until the
+# user enters a host port under the app's Network settings.
+ports:
+  8099/tcp: null
+ports_description:
+  8099/tcp: Direct access without Home Assistant (QR stickers); off by default
+panel_icon: mdi:book-open-page-variant
+panel_title: Manuals
+# Library data lives in this app's public config folder (/config, visible
+# as /addon_configs/<repo>_manualhive on the host and part of backups);
+# the watch folder for automatic imports defaults to /share.
+# `addon_config` is the old name of `app_config` (Supervisor 2026.07+):
+# kept so older Supervisors can still install the app.
+# Backups are cold: the Supervisor stops the app, copies its folders and
+# starts it again, so the database (SQLite) and the search index are never
+# copied mid-write. backup_pre/backup_post could only pause what a command
+# inside the container can pause; Manual Hive has no such command, and a
+# library backup takes seconds to minutes.
+backup: cold
+map:
+  - type: addon_config
+    read_only: false
+  - type: share
+    read_only: false
+# Assist: the MCP server can be offered to Home Assistant (MCP
+# integration) through the Supervisor's discovery; off until the option
+# assist_discovery is switched on.
+discovery:
+  - mcp
+options:
+  log_level: info
+  watch_folder: /share/manualhive/inbox
+  ha_auto_login: false
+  ha_auto_provision: false
+  assist_discovery: false
+schema:
+  log_level: list(trace|debug|info|warn|error)
+  watch_folder: str
+  ha_auto_login: bool
+  ha_auto_provision: bool
+  assist_discovery: bool

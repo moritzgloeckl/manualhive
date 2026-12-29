@@ -1,0 +1,17 @@
+{
+  "id": "car",
+  "name": "Car",
+  "aliases": ["car", "auto", "pkw", "wagen", "voiture", "automobile"],
+  "icon": "🚗",
+  "pinned_pages": ["Warning lights", "Tyre pressure", "Service schedule"],
+  "tasks": [
+    { "key": "service", "title": "Service at the garage", "every": 1, "unit": "year" },
+    { "key": "tyres", "title": "Check the tyre pressure", "every": 1, "unit": "month" },
+    { "key": "inspection", "title": "Road-worthiness inspection", "every": 2, "unit": "year" }
+  ],
+  "consumables": [
+    { "key": "wiper-blades", "name": "Wiper blades", "interval_days": 365 },
+    { "key": "screenwash", "name": "Screen wash" },
+    { "key": "cabin-filter", "name": "Cabin air filter", "interval_days": 365 }
+  ]
+}

@@ -1,0 +1,13 @@
+# Only what the image build needs: sources, lockfiles, scripts, LICENSE.
+.git
+.github
+.deps
+target
+data
+spikes
+docs
+web/node_modules
+web/build
+web/.svelte-kit
+web/e2e/test-results
+**/*.zip

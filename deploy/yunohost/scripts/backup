@@ -1,0 +1,49 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+# Keep this path for calling _common.sh inside the execution's context of backup and restore scripts
+source ../settings/scripts/_common.sh
+source /usr/share/yunohost/helpers
+
+ynh_print_info "Declaring files to be backed up..."
+
+#=================================================
+# BACKUP THE APP MAIN DIR
+#=================================================
+
+ynh_backup "$install_dir"
+
+#=================================================
+# BACKUP THE DATA DIR
+#=================================================
+
+ynh_backup "$data_dir"
+
+# The server keeps running, so the data folder's database files may be
+# copied mid-write: a consistent copy of the database goes into this
+# script's working folder (part of the archive, removed by YunoHost after the
+# backup; nothing is left in the data folder), and restore uses it. SQLite
+# runs as the app's user, so the database keeps its owner.
+manualhive_snapshot_db "$data_dir" "$app" "./manualhive-db.sqlite" \
+    || ynh_die "Could not make a consistent copy of the Manual Hive database"
+
+#=================================================
+# BACKUP SYSTEM CONFIGURATION
+#=================================================
+
+ynh_backup "/etc/nginx/conf.d/$domain.d/$app.conf"
+
+ynh_backup "/etc/systemd/system/$app.service"
+
+ynh_backup "/etc/logrotate.d/$app"
+
+ynh_backup "/var/log/$app/"
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_print_info "Backup script completed for $app. (YunoHost will then actually copy those files to the archive)."

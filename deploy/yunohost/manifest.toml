@@ -1,0 +1,89 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/main/schemas/manifest.v2.schema.json
+
+packaging_format = 2
+
+id = "manualhive"
+name = "Manual Hive"
+description.en = "Your appliance manuals, searchable to the page, offline and private"
+description.fr = "Les modes d'emploi de vos appareils, consultables à la page, hors ligne et privés"
+description.de = "Die Anleitungen deiner Geräte, seitengenau durchsuchbar, offline und privat"
+
+# <Manual Hive release>~ynh<package revision>. The release must exist on
+# GitHub with its tarballs.
+version = "1.0.0~ynh1"
+
+# Filled in before the catalog pull request.
+maintainers = []
+
+[upstream]
+license = "MIT"
+code = "https://github.com/moritzgloeckl/manualhive"
+userdoc = "https://github.com/moritzgloeckl/manualhive#readme"
+admindoc = "https://github.com/moritzgloeckl/manualhive/blob/main/docs/guide/first-steps.md"
+
+[integration]
+yunohost = ">= 12.1.17"
+helpers_version = "2.1"
+# The release tarballs (Debian bookworm glibc and newer).
+architectures = ["amd64", "arm64"]
+multi_instance = true
+# Manual Hive has its own accounts; the admin is created at install with the
+# YunoHost user and password given below.
+ldap = false
+sso = false
+disk = "400M"
+ram.build = "50M"
+ram.runtime = "512M"
+
+[install]
+    [install.domain]
+    # Manual Hive needs its own (sub)domain: it is served at the root.
+    type = "domain"
+
+    [install.init_main_permission]
+    # Behind the YunoHost login by default. Open it to visitors later (for QR
+    # stickers scanned by phones, Home Assistant, assistants over MCP); Manual
+    # Hive's own sign-in still applies.
+    type = "group"
+    default = "all_users"
+
+    [install.admin]
+    # The Manual Hive admin account gets this username.
+    type = "user"
+
+    [install.password]
+    help.en = "Password of the Manual Hive admin account (at least 8 characters). Manual Hive keeps its own accounts; this does not change the YunoHost password."
+    help.fr = "Mot de passe du compte administrateur de Manual Hive (au moins 8 caractères). Manual Hive gère ses propres comptes ; le mot de passe YunoHost n'est pas modifié."
+    type = "password"
+
+[resources]
+    [resources.sources.main]
+    # Release tarballs (binary with the web UI, PDFium). The sha256 values are
+    # those of the release's .sha256 files; filled in after the release is built.
+    amd64.url = "https://github.com/moritzgloeckl/manualhive/releases/download/v1.0.0/manualhive-1.0.0-linux-amd64.tar.gz"
+    amd64.sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+    arm64.url = "https://github.com/moritzgloeckl/manualhive/releases/download/v1.0.0/manualhive-1.0.0-linux-arm64.tar.gz"
+    arm64.sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+    autoupdate.strategy = "latest_github_release"
+    autoupdate.asset.amd64 = "^manualhive-.*-linux-amd64\\.tar\\.gz$"
+    autoupdate.asset.arm64 = "^manualhive-.*-linux-arm64\\.tar\\.gz$"
+
+    [resources.system_user]
+
+    [resources.install_dir]
+
+    [resources.data_dir]
+
+    [resources.permissions]
+    main.url = "/"
+    # SSOwat must not add "Authorization: Basic <user>:-" to the requests it
+    # passes on: Manual Hive treats an Authorization header as the request's
+    # credentials (an API token) and would refuse every signed-in user.
+    main.auth_header = false
+
+    [resources.ports]
+    main.default = 8095
+
+    [resources.apt]
+    # OCR of scanned manuals (the same languages as the container image).
+    packages = "ca-certificates, tesseract-ocr, tesseract-ocr-eng, tesseract-ocr-deu, tesseract-ocr-fra, tesseract-ocr-ita, tesseract-ocr-spa, tesseract-ocr-nld"

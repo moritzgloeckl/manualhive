@@ -1,0 +1,289 @@
+name: Release
+
+# On a version tag (v1.2.3, matching the version in Cargo.toml):
+# - native tarballs for DietPi / Debian (amd64, arm64), built on Debian
+#   bookworm so they run on bookworm (glibc 2.36) and trixie;
+# - the multi-arch container image ghcr.io/<owner>/manualhive (amd64, arm64;
+#   each architecture built natively, then joined into one manifest);
+# - the Home Assistant App images ghcr.io/<owner>/{amd64,aarch64}-manualhive-ha
+#   and the app repository layout (scripts/ha-addon-repo.sh) as an artifact;
+# - a GitHub release with the tarballs and their checksums, and
+#   manualhive.zip, the Home Assistant integration that HACS installs.
+# workflow_dispatch builds the tarballs only (nothing is published).
+#
+# Supply chain: third-party actions are pinned by commit (version in the
+# comment) and the build container by digest; update both deliberately.
+# New GHCR packages are private: after the first release, make
+# manualhive, amd64-manualhive-ha and aarch64-manualhive-ha public under
+# the owner's Packages settings, or pulls without a login fail.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  shellcheck:
+    name: shellcheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends shellcheck
+      - name: shellcheck (install, uninstall, entrypoint, run.sh, scripts)
+        run: >
+          shellcheck deploy/dietpi/install.sh deploy/dietpi/uninstall.sh
+          deploy/docker/entrypoint.sh deploy/home-assistant/manualhive/run.sh
+          scripts/*.sh
+
+  version:
+    name: Version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - id: v
+        name: Cargo.toml version (must match the tag)
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n1)"
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "tag $GITHUB_REF_NAME does not match Cargo.toml version $version" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  web:
+    name: Web UI
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Keep the pdf.js license for the tarball
+        run: mkdir -p build-extra/pdfjs-dist && cp node_modules/pdfjs-dist/LICENSE build-extra/pdfjs-dist/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: web-build
+          path: |
+            web/build
+            web/build-extra
+          if-no-files-found: error
+          retention-days: 7
+
+  tarball:
+    name: Tarball (${{ matrix.arch }})
+    needs: [shellcheck, version, web]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    # Debian bookworm: the binary then needs glibc 2.36 at most. Pinned by
+    # digest (the multi-arch index of rust:1.100.1-bookworm).
+    container: rust:1.100.1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-build
+          path: web
+      - name: pdf.js license where the script expects it
+        run: mkdir -p web/node_modules/pdfjs-dist && cp web/build-extra/pdfjs-dist/LICENSE web/node_modules/pdfjs-dist/
+      - name: Build the tarball (with smoke test)
+        run: scripts/release-tarball.sh --out dist
+      - name: Check the installer against the tarball (dry run)
+        run: |
+          set -eux
+          tar -C "$RUNNER_TEMP" -xzf dist/manualhive-*-linux-${{ matrix.arch }}.tar.gz
+          fake="$RUNNER_TEMP/fake-root"
+          mkdir -p "$fake/etc" "$fake/proc" "$fake/mnt/dietpi_userdata"
+          printf 'ID=debian\nVERSION_CODENAME=bookworm\n' > "$fake/etc/os-release"
+          printf 'MemTotal: 948000 kB\n' > "$fake/proc/meminfo"
+          "$RUNNER_TEMP"/manualhive-*-linux-${{ matrix.arch }}/install.sh --dry-run --root "$fake"
+          test -x "$fake/opt/manualhive/bin/manualhive"
+          grep -q MANUALHIVE_INGEST_WORKERS=1 "$fake/etc/manualhive/manualhive.env"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tarball-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  image:
+    name: Image (${{ matrix.platform }})
+    if: github.ref_type == 'tag'
+    needs: [version]
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Image name (lower-case owner)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/manualhive" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ needs.version.outputs.version }}
+            org.opencontainers.image.licenses=MIT
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+      - name: Keep the digest
+        run: |
+          mkdir -p "$RUNNER_TEMP/digests"
+          digest="${{ steps.build.outputs.digest }}"
+          touch "$RUNNER_TEMP/digests/${digest#sha256:}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: digest-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  manifest:
+    name: Multi-arch manifest
+    if: github.ref_type == 'tag'
+    needs: [version, image]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: digest-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/digests
+      - run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/manualhive" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag <version> and latest
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          docker buildx imagetools create \
+            -t "$IMAGE:${{ needs.version.outputs.version }}" -t "$IMAGE:latest" \
+            $(printf "$IMAGE@sha256:%s " *)
+          docker buildx imagetools inspect "$IMAGE:${{ needs.version.outputs.version }}"
+
+  ha-image:
+    name: Home Assistant App image (${{ matrix.arch }})
+    if: github.ref_type == 'tag'
+    needs: [version, manifest]
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: echo "OWNER_LC=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: deploy/home-assistant/manualhive
+          push: true
+          build-args: |
+            BUILD_FROM=ghcr.io/${{ env.OWNER_LC }}/manualhive:${{ needs.version.outputs.version }}
+            BUILD_ARCH=${{ matrix.arch }}
+            BUILD_VERSION=${{ needs.version.outputs.version }}
+          tags: |
+            ghcr.io/${{ env.OWNER_LC }}/${{ matrix.arch }}-manualhive-ha:${{ needs.version.outputs.version }}
+            ghcr.io/${{ env.OWNER_LC }}/${{ matrix.arch }}-manualhive-ha:latest
+
+  ha-repository:
+    name: Home Assistant App repository layout
+    if: github.ref_type == 'tag'
+    needs: [version, ha-image]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # Push this artifact's contents to the root of the app repository
+      # (e.g. <owner>/manualhive-ha) by hand; see the app's DOCS.md.
+      - run: scripts/ha-addon-repo.sh "$GITHUB_REPOSITORY_OWNER" ha-addon-repo "${{ needs.version.outputs.version }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ha-addon-repo
+          path: ha-addon-repo
+          if-no-files-found: error
+
+  github-release:
+    name: GitHub release
+    if: github.ref_type == 'tag'
+    needs: [tarball, manifest]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: tarball-*
+          merge-multiple: true
+          path: dist
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: src
+      # HACS installs the Home Assistant integration from this asset
+      # (hacs.json: zip_release); its manifest version must match the tag.
+      - name: Home Assistant integration (manualhive.zip)
+        run: src/scripts/ha-integration-zip.sh "$PWD/dist/manualhive.zip" "${GITHUB_REF_NAME#v}"
+      - name: Create the release with the tarballs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" --title "Manual Hive $GITHUB_REF_NAME" --generate-notes

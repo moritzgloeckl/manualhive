@@ -1,0 +1,8 @@
+# hadolint configuration (read automatically by hadolint and hadolint-action).
+#
+# DL3006 ("Always tag the version of an image explicitly") cannot see through
+# `FROM ${NODE_IMAGE}` / `${RUST_IMAGE}` / `${DEBIAN_IMAGE}`: hadolint does not
+# expand build ARGs. Those ARGs at the top of the Dockerfile pin every base
+# image by version tag AND sha256 digest, so the rule's intent is met.
+ignored:
+  - DL3006
