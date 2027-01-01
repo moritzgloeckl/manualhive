@@ -2,7 +2,7 @@
 # Reference: https://developers.home-assistant.io/docs/apps/configuration
 # (now contributors.home-assistant.io/apps/reference/configuration/).
 name: Manual Hive
-version: "1.0.0"
+version: "1.0.1"
 slug: manualhive
 description: Your appliance manuals, searchable, offline and private
 url: https://github.com/moritzgloeckl/manualhive

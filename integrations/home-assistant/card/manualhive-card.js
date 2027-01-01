@@ -18,7 +18,7 @@
  * HTML.
  */
 
-const CARD_VERSION = '1.0.0';
+const CARD_VERSION = '1.0.1';
 const LINK_PATH = /^\/(device|view)\/\d+(#page=\d+)?$/;
 
 /** The Manual Hive app's slug from the panels Home Assistant registered. */

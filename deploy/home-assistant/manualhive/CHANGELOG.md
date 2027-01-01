@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Security update of the library that cleans saved web pages.
+
 ## 1.0.0
 
 Manual Hive 1.0 (see the project's CHANGELOG.md for everything in it).

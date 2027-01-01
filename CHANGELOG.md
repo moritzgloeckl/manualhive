@@ -6,6 +6,10 @@ All notable changes to Manual Hive. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2027-01-01
+
+A small security update. Updating is recommended, and nothing needs to be done by hand.
+
 ### Security
 
 - Updated the library that cleans saved web pages (RUSTSEC-2026-0756). A page with
@@ -178,5 +182,6 @@ Take a backup first (*Manage → Settings → Backup and offline copy*, or
   servers an admin configured, cloud metadata addresses always refused) and is listed
   in the ledger.
 
-[Unreleased]: https://github.com/moritzgloeckl/manualhive/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/moritzgloeckl/manualhive/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/moritzgloeckl/manualhive/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/moritzgloeckl/manualhive/releases/tag/v1.0.0

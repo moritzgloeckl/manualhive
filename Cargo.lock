@@ -2056,7 +2056,7 @@ dependencies = [
 
 [[package]]
 name = "manualhive-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "icu_normalizer",
  "regex",
@@ -2067,7 +2067,7 @@ dependencies = [
 
 [[package]]
 name = "manualhive-db"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "getrandom 0.4.3",
  "manualhive-core",
@@ -2082,7 +2082,7 @@ dependencies = [
 
 [[package]]
 name = "manualhive-ingest"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "flate2",
  "image",
@@ -2102,7 +2102,7 @@ dependencies = [
 
 [[package]]
 name = "manualhive-search"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "manualhive-core",
  "manualhive-db",
@@ -2116,7 +2116,7 @@ dependencies = [
 
 [[package]]
 name = "manualhive-server"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "ammonia",
  "argon2",

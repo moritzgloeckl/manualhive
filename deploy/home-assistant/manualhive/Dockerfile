@@ -16,7 +16,7 @@ ARG BUILD_FROM=manualhive:latest
 FROM ${BUILD_FROM}
 
 ARG BUILD_ARCH=amd64
-ARG BUILD_VERSION=1.0.0
+ARG BUILD_VERSION=1.0.1
 
 USER root
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
