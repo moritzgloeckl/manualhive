@@ -10,7 +10,7 @@ services:
   web:
     # The multi-arch (amd64, arm64) release image, pinned by tag and index
     # digest. The digest is filled in at release.
-    image: ghcr.io/moritzgloeckl/manualhive:1.0.1@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    image: ghcr.io/moritzgloeckl/manualhive:1.0.1@sha256:06f091a1f59e6fb31e2cd89369ef894fbf8b3319e69ed3d910259269b68a7531
     restart: on-failure
     # Never root: the image's entrypoint runs the server directly as this
     # user. umbrelOS creates the app's data folders as 1000:1000.

@@ -61,9 +61,9 @@ ram.runtime = "512M"
     # Release tarballs (binary with the web UI, PDFium). The sha256 values are
     # those of the release's .sha256 files; filled in after the release is built.
     amd64.url = "https://github.com/moritzgloeckl/manualhive/releases/download/v1.0.1/manualhive-1.0.1-linux-amd64.tar.gz"
-    amd64.sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+    amd64.sha256 = "a110362b07151b41d781a3bcdc2d2d0d69375a4bcecd881e8c739a04440ef159"
     arm64.url = "https://github.com/moritzgloeckl/manualhive/releases/download/v1.0.1/manualhive-1.0.1-linux-arm64.tar.gz"
-    arm64.sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+    arm64.sha256 = "d84cf74dce9454e27e1a0034b06a13a72ba9f8e8597df9e1a8085d0107665843"
     autoupdate.strategy = "latest_github_release"
     autoupdate.asset.amd64 = "^manualhive-.*-linux-amd64\\.tar\\.gz$"
     autoupdate.asset.arm64 = "^manualhive-.*-linux-arm64\\.tar\\.gz$"
