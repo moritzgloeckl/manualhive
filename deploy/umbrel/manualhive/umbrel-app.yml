@@ -6,7 +6,7 @@ category: files
 name: Manual Hive
 # The Manual Hive release this package runs (the image tag in
 # docker-compose.yml).
-version: "1.0.0"
+version: "1.0.1"
 tagline: Your appliance manuals, searchable, offline and private
 description: >-
   First start: open the app and create the first account on the setup page;

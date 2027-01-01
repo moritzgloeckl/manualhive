@@ -33,6 +33,9 @@
   <DonateLink/>
   <Requires/>
   <Changes>
+### 1.0.1
+- Security update of the library that cleans saved web pages.
+
 ### 1.0.0
 - First version of the template (Manual Hive 1.0).
   </Changes>
