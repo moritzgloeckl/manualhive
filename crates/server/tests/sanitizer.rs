@@ -81,6 +81,20 @@ async fn normal_pages_are_sanitized_by_the_child_exactly_as_in_process() {
     assert!(children().is_empty(), "{:?}", children());
 }
 
+/// Deeply nested CSS in a `style` attribute made ammonia before 4.2.9 panic
+/// (RUSTSEC-2026-0756), which cost the page its formatting.
+#[tokio::test]
+async fn deeply_nested_css_does_not_crash_the_child() {
+    let _serial = SERIAL.lock().await;
+    let css = format!("width: {}1px{}", "calc(".repeat(200), ")".repeat(200));
+    let page = format!("<p style=\"{css}\">Nested</p><p><b>Drain the pump</b></p>");
+    let child = Sanitizer::new(BIN)
+        .run_child(&page, &source(), "2026-12-10")
+        .await
+        .expect("the child survives");
+    assert!(child.html.contains("<b>Drain the pump</b>"));
+}
+
 #[tokio::test]
 async fn xss_payloads_are_removed_through_the_child() {
     let _serial = SERIAL.lock().await;

@@ -6,6 +6,12 @@ All notable changes to Manual Hive. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- Updated the library that cleans saved web pages (RUSTSEC-2026-0756). A page with
+  deeply nested CSS could crash the separate cleaning process, so only its text was
+  saved; the server itself was not affected.
+
 ## [1.0.0] - 2027-01-01
 
 Manual Hive gets anyone in your home from a blinking appliance to the right page in
