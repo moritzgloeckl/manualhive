@@ -6,7 +6,7 @@ All notable changes to Manual Hive. The format follows
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-29
+## [1.0.0] - 2027-01-01
 
 Manual Hive gets anyone in your home from a blinking appliance to the right page in
 seconds, on your own server, and stays readable the day you stop running it. 1.0
